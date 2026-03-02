@@ -714,7 +714,7 @@ export function buildIntelligenceReport(
     moraleScore: morale.score,
     coachStabilityScore: coach.score,
     squadDepthScore: squad.score,
-    injuryImpactScore: Math.max(0, 100 - (data.injuries?.length || 0) * 12),
+      injuryImpactScore: injuryImpact,
     formScore: formAnalysis.formScore,
     homeAwayScore: formAnalysis.homeAwayScore,
     disciplineScore: discipline.score,

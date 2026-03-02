@@ -73,23 +73,26 @@ function calculateExpectedGoals(
   teamId?: number,
   opponentId?: number
 ): number {
-  const goalsForAvg =
-    parseFloat(
-      isHome
-        ? teamStats?.goals?.for?.average?.home
-        : teamStats?.goals?.for?.average?.away
-    ) ||
-    parseFloat(teamStats?.goals?.for?.average?.total) ||
-    1.2;
+  // Try stats first, fallback to recent fixtures
+  const statsGoalsFor = parseFloat(
+    isHome ? teamStats?.goals?.for?.average?.home : teamStats?.goals?.for?.average?.away
+  ) || parseFloat(teamStats?.goals?.for?.average?.total) || null;
 
-  const goalsAgainstOpponent =
-    parseFloat(
-      isHome
-        ? opponentStats?.goals?.against?.average?.away
-        : opponentStats?.goals?.against?.average?.home
-    ) ||
-    parseFloat(opponentStats?.goals?.against?.average?.total) ||
-    1.2;
+  const recentGoalsFor = (teamId && teamRecentFixtures)
+    ? calcGoalsAvgFromRecent(teamRecentFixtures, teamId, 'for')
+    : null;
+
+  const goalsForAvg = statsGoalsFor ?? recentGoalsFor ?? 1.2;
+
+  const statsGoalsAgainst = parseFloat(
+    isHome ? opponentStats?.goals?.against?.average?.away : opponentStats?.goals?.against?.average?.home
+  ) || parseFloat(opponentStats?.goals?.against?.average?.total) || null;
+
+  const recentGoalsAgainst = (opponentId && opponentRecentFixtures)
+    ? calcGoalsAvgFromRecent(opponentRecentFixtures, opponentId, 'against')
+    : null;
+
+  const goalsAgainstOpponent = statsGoalsAgainst ?? recentGoalsAgainst ?? 1.2;
 
   // Base xG = team's scoring avg * opponent's conceding avg / league avg
   const leagueAvg = 1.3;

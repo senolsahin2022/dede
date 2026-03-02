@@ -323,9 +323,15 @@ export function generatePrediction(input: PredictionInput): PredictionResult {
     recentFixtures: input.awayRecentFixtures,
   });
 
-  // Calculate base xG from stats
-  let homeXG = calculateExpectedGoals(input.homeTeamStats, input.awayTeamStats, true);
-  let awayXG = calculateExpectedGoals(input.awayTeamStats, input.homeTeamStats, false);
+  // Calculate base xG from stats, fallback to recent fixtures
+  let homeXG = calculateExpectedGoals(
+    input.homeTeamStats, input.awayTeamStats, true,
+    input.homeRecentFixtures, input.awayRecentFixtures, homeTeamId, awayTeamId
+  );
+  let awayXG = calculateExpectedGoals(
+    input.awayTeamStats, input.homeTeamStats, false,
+    input.awayRecentFixtures, input.homeRecentFixtures, awayTeamId, homeTeamId
+  );
 
   // Home advantage boost
   homeXG *= 1.1;

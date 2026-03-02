@@ -668,7 +668,7 @@ export function buildIntelligenceReport(
     recentFixtures: any[];
   }
 ): IntelligenceReport {
-  const financial = analyzeFinancialHealth(data.transfers, data.teamStats, data.standings);
+  const financial = analyzeFinancialHealth(data.transfers, data.teamStats, data.standings, teamId);
   const morale = analyzeMorale(data.teamStats, data.recentFixtures, data.injuries);
   const coach = analyzeCoach(data.coach, data.teamStats);
   const squad = analyzeSquadDepth(data.squad, data.injuries, data.players);

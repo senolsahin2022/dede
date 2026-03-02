@@ -35,7 +35,7 @@ interface Fixture {
     home: { id: number; name: string; logo: string };
     away: { id: number; name: string; logo: string };
   };
-  league: { round: string };
+  league: { round: string; season?: number; id?: number };
 }
 
 interface PredictionResult {

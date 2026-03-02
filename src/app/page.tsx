@@ -638,8 +638,7 @@ function RawDataDisplay({ data, homeName, awayName, currentSeason }: { data: Pre
             <div className="space-y-2">
               {data.h2h?.slice(0, 6).map((f: any, i: number) => {
                   const matchSeason = f.league?.season;
-                  const currentSeason = data.fixture?.league?.season;
-                  const isCurrentSeason = matchSeason === currentSeason;
+                  const isCurrentSeason = currentSeason ? matchSeason === currentSeason : false;
                   const homeWon = f.goals.home > f.goals.away;
                   const awayWon = f.goals.away > f.goals.home;
                   return (

@@ -399,15 +399,18 @@ export function generatePrediction(input: PredictionInput): PredictionResult {
 
   const predictedScore = getScoreFromMatrix(scoreMatrix);
 
-  // Confidence: based on how dominant one outcome is + data quality
-  const maxProb = Math.max(homeWinProb, drawProb, awayWinProb);
-  const dataQuality =
-    (input.homeTeamStats ? 1 : 0) +
-    (input.awayTeamStats ? 1 : 0) +
-    (input.homeCoach?.length ? 1 : 0) +
-    (input.awayCoach?.length ? 1 : 0) +
-    (input.h2hFixtures?.length ? 1 : 0);
-  const confidence = Math.round(maxProb * 70 + (dataQuality / 5) * 30);
+    // Confidence: veri kalitesi + olasılık dominasyonu
+    // dataQuality 0-5 arası; maxProb ne kadar yüksekse o kadar emin
+    const dataQuality =
+      (input.homeTeamStats ? 1 : 0) +
+      (input.awayTeamStats ? 1 : 0) +
+      (input.homeCoach?.length ? 1 : 0) +
+      (input.awayCoach?.length ? 1 : 0) +
+      (input.h2hFixtures?.length ? 1 : 0);
+    // maxProb 0.33 (tam eşit) → 0.70+ (baskın favori)
+    // normalize etmeden önce 0.33'ü taban al
+    const probStrength = Math.max(0, (maxProb - 0.33) / 0.67); // 0–1
+    const confidence = Math.round(probStrength * 60 + (dataQuality / 5) * 35 + 30);
 
   // Recommendation
   let recommendation = '';

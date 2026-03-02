@@ -552,10 +552,10 @@ function ApiCheckList({
 function RawDataDisplay({ data, homeName, awayName }: { data: PredictionResult['rawData']; homeName: string; awayName: string }) {
   if (!data) return null;
 
-  const formatDateShort = (dateStr: string) => {
-    const d = new Date(dateStr);
-    return d.toLocaleDateString('tr-TR', { day: '2-digit', month: '2-digit' });
-  };
+    const formatDateShort = (dateStr: string) => {
+      const d = new Date(dateStr);
+      return d.toLocaleDateString('tr-TR', { day: '2-digit', month: '2-digit', year: '2-digit' });
+    };
 
   return (
     <div className="mt-8 space-y-6">

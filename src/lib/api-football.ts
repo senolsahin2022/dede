@@ -27,11 +27,11 @@ async function apiFetch(endpoint: string, params: Record<string, string | number
         throw new Error(`Invalid response format from ${endpoint}`);
       }
 
-      if (Array.isArray(data.response) && data.response.length === 0 && attempt < retries) {
-        console.warn(`[ScoutAI] Empty response for ${endpoint} (Attempt ${attempt}/${retries}). Retrying in ${attempt}s...`);
-        await sleep(1000 * attempt);
-        continue;
-      }
+        if (Array.isArray(data.response) && data.response.length === 0 && attempt < retries) {
+          console.warn(`[ScoutAI] Empty response for ${endpoint} (Attempt ${attempt}/${retries}). Retrying in 1s...`);
+          await sleep(1000);
+          continue;
+        }
 
       return data.response;
     } catch (err: any) {

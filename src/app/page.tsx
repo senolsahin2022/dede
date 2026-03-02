@@ -549,7 +549,7 @@ function ApiCheckList({
   );
 }
 
-function RawDataDisplay({ data, homeName, awayName }: { data: PredictionResult['rawData']; homeName: string; awayName: string }) {
+function RawDataDisplay({ data, homeName, awayName, currentSeason }: { data: PredictionResult['rawData']; homeName: string; awayName: string; currentSeason?: number }) {
   if (!data) return null;
 
     const formatDateShort = (dateStr: string) => {

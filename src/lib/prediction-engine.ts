@@ -47,10 +47,31 @@ function getScoreFromMatrix(matrix: number[][]): { home: number; away: number } 
 
 // ─── EXPECTED GOALS CALCULATOR ────────────────────────────────────────────────
 
+function calcGoalsAvgFromRecent(recentFixtures: any[], teamId: number, side: 'for' | 'against'): number | null {
+  if (!recentFixtures?.length) return null;
+  const finished = recentFixtures.filter(f => f.fixture?.status?.short === 'FT' && f.goals?.home !== null);
+  if (!finished.length) return null;
+
+  let total = 0;
+  for (const f of finished) {
+    const isHome = f.teams?.home?.id === teamId;
+    if (side === 'for') {
+      total += isHome ? (f.goals?.home ?? 0) : (f.goals?.away ?? 0);
+    } else {
+      total += isHome ? (f.goals?.away ?? 0) : (f.goals?.home ?? 0);
+    }
+  }
+  return total / finished.length;
+}
+
 function calculateExpectedGoals(
   teamStats: any,
   opponentStats: any,
-  isHome: boolean
+  isHome: boolean,
+  teamRecentFixtures?: any[],
+  opponentRecentFixtures?: any[],
+  teamId?: number,
+  opponentId?: number
 ): number {
   const goalsForAvg =
     parseFloat(

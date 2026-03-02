@@ -399,6 +399,8 @@ export function generatePrediction(input: PredictionInput): PredictionResult {
 
   const predictedScore = getScoreFromMatrix(scoreMatrix);
 
+  const maxProb = Math.max(homeWinProb, drawProb, awayWinProb);
+
     // Confidence: veri kalitesi + olasılık dominasyonu
     // dataQuality 0-5 arası; maxProb ne kadar yüksekse o kadar emin
     const dataQuality =

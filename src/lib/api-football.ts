@@ -14,18 +14,13 @@ async function apiFetch(endpoint: string, params: Record<string, string | number
   Object.entries(params).forEach(([k, v]) => url.searchParams.append(k, String(v)));
   
   // Endpoints that MUST return data for a valid prediction
+  // Note: /injuries, /transfers, /players, /players/squads, /odds can legitimately be empty
   const CRITICAL_ENDPOINTS = [
     '/fixtures/headtohead', 
     '/teams/statistics', 
     '/standings', 
-    '/injuries', 
     '/coachs', 
-    '/players', 
-    '/players/squads', 
     '/predictions',
-    '/fixtures',
-    '/transfers',
-    '/odds'
   ];
   
   const isCritical = CRITICAL_ENDPOINTS.some(e => endpoint.startsWith(e));

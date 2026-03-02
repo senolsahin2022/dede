@@ -351,20 +351,25 @@ export function generatePrediction(input: PredictionInput): PredictionResult {
   homeXG *= 1 + h2h.homeAdvantage / 100;
   awayXG *= 1 + h2h.awayAdvantage / 100;
 
-  // Blend with API prediction if available
-  if (input.apiPrediction?.predictions) {
-    const apiWinner = input.apiPrediction.predictions?.winner?.id;
-    if (apiWinner === homeTeamId) homeXG *= 1.08;
-    else if (apiWinner === awayTeamId) awayXG *= 1.08;
+    // Blend with API prediction if available
+    if (input.apiPrediction?.predictions) {
+      const apiWinner = input.apiPrediction.predictions?.winner?.id;
+      if (apiWinner === homeTeamId) homeXG *= 1.08;
+      else if (apiWinner === awayTeamId) awayXG *= 1.08;
 
-    const comparison = input.apiPrediction.comparison;
-    if (comparison) {
-      const homeAttack = parseFloat(comparison.att?.home?.replace('%', '') || '50') / 100;
-      const awayAttack = parseFloat(comparison.att?.away?.replace('%', '') || '50') / 100;
-      homeXG = homeXG * 0.7 + homeXG * homeAttack * 2 * 0.3;
-      awayXG = awayXG * 0.7 + awayXG * awayAttack * 2 * 0.3;
+      const comparison = input.apiPrediction.comparison;
+      if (comparison) {
+        // API attack % — normalize so they sum to 1.0
+        const rawHome = parseFloat(comparison.att?.home?.replace('%', '') || '50');
+        const rawAway = parseFloat(comparison.att?.away?.replace('%', '') || '50');
+        const total = rawHome + rawAway || 100;
+        const homeAttackShare = rawHome / total; // 0–1, sums to 1 with awayAttackShare
+        const awayAttackShare = rawAway / total;
+        // Blend: 70% kendi xG + 30% API attack yönlendirmesi
+        homeXG = homeXG * 0.70 + homeXG * (homeAttackShare * 2) * 0.30;
+        awayXG = awayXG * 0.70 + awayXG * (awayAttackShare * 2) * 0.30;
+      }
     }
-  }
 
   // Build score probability matrix
   const scoreMatrix = buildScoreMatrix(homeXG, awayXG);

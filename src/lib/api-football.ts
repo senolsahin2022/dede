@@ -9,20 +9,11 @@ async function sleep(ms: number) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-// Endpoints that can legitimately return empty arrays (e.g. no injuries this season)
-// These still retry, but fewer times since empty IS a valid answer
-const SOFT_ENDPOINTS = ['/injuries', '/odds', '/sidelined'];
-
 async function apiFetch(endpoint: string, params: Record<string, string | number> = {}, retries = 10) {
   const url = new URL(`${BASE_URL}${endpoint}`);
   Object.entries(params).forEach(([k, v]) => url.searchParams.append(k, String(v)));
 
-  const isSoft = SOFT_ENDPOINTS.some(e => endpoint.startsWith(e));
-  const maxRetries = isSoft ? 3 : retries;
-
-  let lastError: any = null;
-
-  for (let attempt = 1; attempt <= maxRetries; attempt++) {
+  for (let attempt = 1; attempt <= retries; attempt++) {
     try {
       const res = await fetch(url.toString(), { headers, cache: 'no-store' });
 
@@ -36,27 +27,20 @@ async function apiFetch(endpoint: string, params: Record<string, string | number
         throw new Error(`Invalid response format from ${endpoint}`);
       }
 
-      // Soft endpoints: boş array kabul edilir
-      if (isSoft) {
-        return data.response;
-      }
-
-      // Diğer tüm endpointler: boş gelirse retry
-      if (Array.isArray(data.response) && data.response.length === 0 && attempt < maxRetries) {
-        console.warn(`[ScoutAI] Empty response for ${endpoint} (Attempt ${attempt}/${maxRetries}). Retrying in ${attempt}s...`);
+      if (Array.isArray(data.response) && data.response.length === 0 && attempt < retries) {
+        console.warn(`[ScoutAI] Empty response for ${endpoint} (Attempt ${attempt}/${retries}). Retrying in ${attempt}s...`);
         await sleep(1000 * attempt);
         continue;
       }
 
       return data.response;
     } catch (err: any) {
-      lastError = err;
-      if (attempt === maxRetries) {
-        console.error(`[ScoutAI] Final API failure after ${maxRetries} attempts for ${endpoint}:`, err.message);
+      if (attempt === retries) {
+        console.error(`[ScoutAI] Final failure after ${retries} attempts for ${endpoint}:`, (err as Error).message);
         break;
       }
       const delay = 1000 * attempt;
-      console.warn(`[ScoutAI] Attempt ${attempt} failed for ${endpoint}: ${err.message}. Retrying in ${delay / 1000}s...`);
+      console.warn(`[ScoutAI] Attempt ${attempt} failed for ${endpoint}: ${(err as Error).message}. Retrying in ${delay / 1000}s...`);
       await sleep(delay);
     }
   }

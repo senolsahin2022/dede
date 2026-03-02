@@ -626,26 +626,39 @@ function RawDataDisplay({ data, homeName, awayName }: { data: PredictionResult['
           </div>
         </div>
 
-        {/* Kafa Kafaya (H2H) */}
-        <div className="bg-gray-900 border border-gray-700 rounded-xl p-5">
-          <div className="flex items-center gap-2 mb-4">
-            <RefreshCw size={18} className="text-purple-400" />
-            <h3 className="font-bold text-white">Geçmiş Karşılaşmalar (H2H)</h3>
+          {/* Kafa Kafaya (H2H) */}
+          <div className="bg-gray-900 border border-gray-700 rounded-xl p-5">
+            <div className="flex items-center gap-2 mb-4">
+              <RefreshCw size={18} className="text-purple-400" />
+              <h3 className="font-bold text-white">Geçmiş Karşılaşmalar (H2H)</h3>
+              {data.h2h && data.h2h.length > 0 && (
+                <span className="ml-auto text-[10px] text-gray-500">Son {Math.min(data.h2h.length, 6)} maç (yeniden eskiye)</span>
+              )}
+            </div>
+            <div className="space-y-2">
+              {data.h2h?.slice(0, 6).map((f: any, i: number) => {
+                const season = f.league?.season;
+                const homeWon = f.goals.home > f.goals.away;
+                const awayWon = f.goals.away > f.goals.home;
+                const currentHomeWon = f.teams.home.name === homeName ? homeWon : awayWon;
+                const currentAwayWon = f.teams.away.name === awayName ? awayWon : homeWon;
+                return (
+                  <div key={i} className="flex items-center justify-between p-2 rounded bg-gray-800/40 border border-gray-800 text-[11px]">
+                    <div className="flex flex-col w-14 shrink-0">
+                      <span className="text-gray-400 font-medium">{formatDateShort(f.fixture.date)}</span>
+                      {season && <span className="text-[9px] text-gray-600">{season}/{String(season+1).slice(-2)}</span>}
+                    </div>
+                    <span className={`flex-1 text-right pr-2 truncate ${f.teams.home.name === homeName ? 'text-blue-300 font-bold' : f.teams.home.name === awayName ? 'text-red-300 font-bold' : 'text-gray-300'}`}>{f.teams.home.name}</span>
+                    <span className={`px-2 py-0.5 rounded font-bold text-white border shrink-0 ${homeWon ? 'bg-blue-900/40 border-blue-700' : awayWon ? 'bg-red-900/40 border-red-700' : 'bg-gray-800 border-gray-700'}`}>{f.goals.home} - {f.goals.away}</span>
+                    <span className={`flex-1 text-left pl-2 truncate ${f.teams.away.name === awayName ? 'text-red-300 font-bold' : f.teams.away.name === homeName ? 'text-blue-300 font-bold' : 'text-gray-300'}`}>{f.teams.away.name}</span>
+                  </div>
+                );
+              })}
+              {(!data.h2h || data.h2h.length === 0) && (
+                <div className="text-center py-8 text-gray-500 text-xs italic">H2H verisi bulunamadı</div>
+              )}
+            </div>
           </div>
-          <div className="space-y-2">
-            {data.h2h?.slice(0, 6).map((f: any, i: number) => (
-              <div key={i} className="flex items-center justify-between p-2 rounded bg-gray-800/40 border border-gray-800 text-[11px]">
-                <span className="text-gray-500 w-10">{formatDateShort(f.fixture.date)}</span>
-                <span className={`flex-1 text-right pr-2 truncate ${f.teams.home.name === homeName ? 'text-blue-300 font-bold' : ''}`}>{f.teams.home.name}</span>
-                <span className="bg-gray-800 px-2 py-0.5 rounded font-bold text-white border border-gray-700">{f.goals.home} - {f.goals.away}</span>
-                <span className={`flex-1 text-left pl-2 truncate ${f.teams.away.name === awayName ? 'text-red-300 font-bold' : ''}`}>{f.teams.away.name}</span>
-              </div>
-            ))}
-            {(!data.h2h || data.h2h.length === 0) && (
-              <div className="text-center py-8 text-gray-500 text-xs italic">H2H verisi bulunamadı</div>
-            )}
-          </div>
-        </div>
       </div>
 
       {/* Recent Matches */}

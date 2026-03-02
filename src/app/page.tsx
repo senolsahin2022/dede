@@ -1279,11 +1279,12 @@ export default function HomePage() {
                   }}
                 />
 
-                <RawDataDisplay 
-                  data={prediction.rawData} 
-                  homeName={selectedFixture.teams.home.name} 
-                  awayName={selectedFixture.teams.away.name} 
-                />
+                  <RawDataDisplay 
+                    data={prediction.rawData} 
+                    homeName={selectedFixture.teams.home.name} 
+                    awayName={selectedFixture.teams.away.name}
+                    currentSeason={selectedFixture.league?.season ?? selectedSeason}
+                  />
 
                 <AnalysisLogicDetail />
               </motion.div>

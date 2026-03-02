@@ -79,7 +79,8 @@ export interface ValueBet {
 export function analyzeFinancialHealth(
   transfers: any[],
   teamStats: any,
-  standings: any[]
+  standings: any[],
+  teamId?: number
 ): { score: number; signals: IntelligenceSignal[]; risks: RiskFactor[] } {
   const signals: IntelligenceSignal[] = [];
   const risks: RiskFactor[] = [];
@@ -122,10 +123,13 @@ export function analyzeFinancialHealth(
     });
   }
 
-  // League position vs expected - big gap = financial instability
-  const standingEntry = standings?.[0]?.league?.standings?.[0]?.find(
-    (s: any) => s.team?.id
-  );
+  // League position — find the correct team's standing by teamId
+  const allGroups: any[] = standings?.[0]?.league?.standings || [];
+  const flatStandings: any[] = allGroups.flat();
+  const standingEntry = teamId
+    ? flatStandings.find((s: any) => s.team?.id === teamId)
+    : flatStandings[0];
+
   if (standingEntry) {
     const rank = standingEntry.rank;
     const pts = standingEntry.points;

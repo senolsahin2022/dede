@@ -637,21 +637,25 @@ function RawDataDisplay({ data, homeName, awayName }: { data: PredictionResult['
             </div>
             <div className="space-y-2">
               {data.h2h?.slice(0, 6).map((f: any, i: number) => {
-                const season = f.league?.season;
-                const homeWon = f.goals.home > f.goals.away;
-                const awayWon = f.goals.away > f.goals.home;
-                return (
-                  <div key={i} className="flex items-center justify-between p-2 rounded bg-gray-800/40 border border-gray-800 text-[11px]">
-                    <div className="flex flex-col w-14 shrink-0">
-                      <span className="text-gray-400 font-medium">{formatDateShort(f.fixture.date)}</span>
-                      {season && <span className="text-[9px] text-gray-600">{season}/{String(season+1).slice(-2)}</span>}
+                  const matchSeason = f.league?.season;
+                  const currentSeason = data.fixture?.league?.season;
+                  const isCurrentSeason = matchSeason === currentSeason;
+                  const homeWon = f.goals.home > f.goals.away;
+                  const awayWon = f.goals.away > f.goals.home;
+                  return (
+                    <div key={i} className={`flex items-center justify-between p-2 rounded border text-[11px] ${isCurrentSeason ? 'bg-purple-900/20 border-purple-700/50' : 'bg-gray-800/40 border-gray-800'}`}>
+                      <div className="flex flex-col w-[72px] shrink-0 gap-0.5">
+                        <span className="text-gray-300 font-medium">{formatDateShort(f.fixture.date)}</span>
+                        <span className={`text-[9px] font-bold px-1 rounded w-fit ${isCurrentSeason ? 'bg-purple-800/60 text-purple-300' : 'bg-gray-700 text-gray-500'}`}>
+                          {matchSeason ? `${matchSeason}/${String(matchSeason+1).slice(-2)}` : '?'}
+                        </span>
+                      </div>
+                      <span className={`flex-1 text-right pr-2 truncate ${f.teams.home.name === homeName ? 'text-blue-300 font-bold' : f.teams.home.name === awayName ? 'text-red-300 font-bold' : 'text-gray-300'}`}>{f.teams.home.name}</span>
+                      <span className={`px-2 py-0.5 rounded font-bold text-white border shrink-0 ${homeWon ? 'bg-blue-900/40 border-blue-700' : awayWon ? 'bg-red-900/40 border-red-700' : 'bg-gray-800 border-gray-700'}`}>{f.goals.home} - {f.goals.away}</span>
+                      <span className={`flex-1 text-left pl-2 truncate ${f.teams.away.name === awayName ? 'text-red-300 font-bold' : f.teams.away.name === homeName ? 'text-blue-300 font-bold' : 'text-gray-300'}`}>{f.teams.away.name}</span>
                     </div>
-                    <span className={`flex-1 text-right pr-2 truncate ${f.teams.home.name === homeName ? 'text-blue-300 font-bold' : f.teams.home.name === awayName ? 'text-red-300 font-bold' : 'text-gray-300'}`}>{f.teams.home.name}</span>
-                    <span className={`px-2 py-0.5 rounded font-bold text-white border shrink-0 ${homeWon ? 'bg-blue-900/40 border-blue-700' : awayWon ? 'bg-red-900/40 border-red-700' : 'bg-gray-800 border-gray-700'}`}>{f.goals.home} - {f.goals.away}</span>
-                    <span className={`flex-1 text-left pl-2 truncate ${f.teams.away.name === awayName ? 'text-red-300 font-bold' : f.teams.away.name === homeName ? 'text-blue-300 font-bold' : 'text-gray-300'}`}>{f.teams.away.name}</span>
-                  </div>
-                );
-              })}
+                  );
+                })}
               {(!data.h2h || data.h2h.length === 0) && (
                 <div className="text-center py-8 text-gray-500 text-xs italic">H2H verisi bulunamadı</div>
               )}

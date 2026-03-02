@@ -610,7 +610,7 @@ export function analyzeForm(teamStats: any, isHome: boolean): {
     const awayPlayed = homeStats?.played?.away || 1;
     const awayWinRate = awayWins / awayPlayed;
 
-    homeAwayScore = Math.min(100, awayWinRate * 100 + 20);
+      homeAwayScore = Math.min(100, awayWinRate * 100);
     if (awayWinRate > 0.4) {
       signals.push({
         type: 'positive',

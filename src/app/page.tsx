@@ -640,8 +640,6 @@ function RawDataDisplay({ data, homeName, awayName }: { data: PredictionResult['
                 const season = f.league?.season;
                 const homeWon = f.goals.home > f.goals.away;
                 const awayWon = f.goals.away > f.goals.home;
-                const currentHomeWon = f.teams.home.name === homeName ? homeWon : awayWon;
-                const currentAwayWon = f.teams.away.name === awayName ? awayWon : homeWon;
                 return (
                   <div key={i} className="flex items-center justify-between p-2 rounded bg-gray-800/40 border border-gray-800 text-[11px]">
                     <div className="flex flex-col w-14 shrink-0">

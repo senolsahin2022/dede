@@ -693,15 +693,19 @@ export function buildIntelligenceReport(
     .slice(0, 3)
     .forEach((s) => strengths.push(s.message));
 
-  // Weighted overall score
-  const overallScore =
-    financial.score * 0.15 +
-    morale.score * 0.25 +
-    coach.score * 0.15 +
-    squad.score * 0.15 +
-    discipline.score * 0.1 +
-    formAnalysis.formScore * 0.1 +
-    formAnalysis.homeAwayScore * 0.1;
+    // injury impact: 100 = sağlıklı, aşağı düştükçe takım zayıflıyor
+    const injuryImpact = Math.max(0, 100 - (data.injuries?.length || 0) * 12);
+
+    // Weighted overall score (toplam = 1.0)
+    const overallScore =
+      financial.score    * 0.12 +
+      morale.score       * 0.22 +
+      coach.score        * 0.13 +
+      squad.score        * 0.12 +
+      injuryImpact       * 0.11 +
+      discipline.score   * 0.08 +
+      formAnalysis.formScore     * 0.12 +
+      formAnalysis.homeAwayScore * 0.10;
 
   return {
     teamId,
